@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ lesson.title }} | SOČ EdTech</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #1E1E1E; color: #fff; padding: 40px; margin: 0; }
+        .container { max-width: 800px; margin: 0 auto; background: #2D2D2D; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        h1 { color: #6366F1; margin-top: 0; }
+        .section { background: #1E1E1E; padding: 20px; margin: 15px 0; border-radius: 6px; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: #10B981; text-decoration: none; }
+        button { background: #10B981; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 15px; }
+        button:hover { background: #059669; }
+        .completed { color: #10B981; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'courses:course_detail' lesson.course.id %}" class="back-link">← Späť na kurz</a>
+        <h1>{{ lesson.order }}. {{ lesson.title }}</h1>
+        
+        <div class="section">
+            <h3 style="color: #6366F1; margin-top: 0;">Teória</h3>
+            <p style="line-height: 1.6; white-space: pre-line;">{{ lesson.theory }}</p>
+        </div>
+
+        <div class="section">
+            <h3 style="color: #F59E0B; margin-top: 0;">Zadanie úlohy</h3>
+            <p style="line-height: 1.6; white-space: pre-line;">{{ lesson.task_description }}</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            {% if progress.is_completed %}
+                <p class="completed">✓ Táto lekcia je už dokončená! Získal/a si 50 XP.</p>
+            {% else %}
+                <button type="submit">Označiť ako dokončené (+50 XP)</button>
+            {% endif %}
+        </form>
+    </div>
+</body>
+</html>

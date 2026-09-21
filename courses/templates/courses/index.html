@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <title>SOČ EdTech Platforma</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #1E1E1E; color: #fff; text-align: center; padding-top: 50px; }
+        h1 { color: #6366F1; }
+        .course-card { background: #2D2D2D; padding: 20px; margin: 10px auto; width: 50%; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <h1>Vitaj na mojej SOČ EdTech platforme!</h1>
+    <p>Toto je zoznam dostupných kurzov z databázy:</p>
+
+    {% for course in courses %}
+        <div class="course-card">
+            <h3><a href="{% url 'courses:course_detail' course.id %}" style="color: #6366F1; text-decoration: none;">{{ course.title }}</a></h3>
+            <p>{{ course.description }}</p>
+            <a href="{% url 'courses:course_detail' course.id %}" style="display: inline-block; margin-top: 10px; padding: 6px 12px; background: #6366F1; color: white; border-radius: 4px; text-decoration: none;">Otvoriť kurz</a>
+        </div>
+    {% empty %}
+        <p>Zatiaľ nie sú vytvorené žiadne kurzy. Pridaj ich cez <a href="{% url 'admin:index' %}" style="color: #10B981;">Django Admin</a>!</p>
+    {% endfor %}
+</body>
+</html>

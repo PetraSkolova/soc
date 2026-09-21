@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ course.title }} | SOČ EdTech</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #1E1E1E; color: #fff; padding: 40px; margin: 0; }
+        .container { max-width: 800px; margin: 0 auto; background: #2D2D2D; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        h1 { color: #6366F1; margin-top: 0; }
+        .lesson-item { background: #1E1E1E; padding: 15px; margin: 10px 0; border-radius: 6px; border-left: 4px solid #10B981; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: #10B981; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'courses:index' %}" class="back-link">← Späť na zoznam kurzov</a>
+        <h1>{{ course.title }}</h1>
+        <p>{{ course.description }}</p>
+
+        <hr style="border: 0; border-top: 1px solid #444; margin: 20px 0;">
+
+        <h2>Lekcie v kurze</h2>
+        {% for lesson in lessons %}
+            <div class="lesson-item">
+                <h3><a href="{% url 'courses:lesson_detail' lesson.id %}" style="color: #6366F1; text-decoration: none;">{{ lesson.order }}. {{ lesson.title }}</a></h3>
+                <p>{{ lesson.theory|truncatechars:100 }}</p>
+                <a href="{% url 'courses:lesson_detail' lesson.id %}" style="display: inline-block; margin-top: 8px; padding: 4px 10px; background: #6366F1; color: white; border-radius: 4px; text-decoration: none; font-size: 14px;">Spustiť lekciu</a>
+            </div>
+        {% empty %}
+            <p style="color: #aaa;">Tento kurz zatiaľ neobsahuje žiadne lekcie. Pridaj ich v Django Admin rozhraní.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
