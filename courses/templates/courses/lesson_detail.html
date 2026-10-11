@@ -29,12 +29,48 @@
             <p style="line-height: 1.6; white-space: pre-line;">{{ lesson.task_description }}</p>
         </div>
 
+        <div class="section">
+            <h3 style="color: #6366F1; margin-top: 0;">Interaktívny editor kódu</h3>
+            <textarea id="code-editor" style="width: 100%; height: 120px; background: #121212; color: #10B981; font-family: monospace; padding: 10px; border: 1px solid #444; border-radius: 4px; box-sizing: border-box;" placeholder="Napíš svoj kód sem... (napr. print('Ahoj svet'))"></textarea>
+            <button type="button" onclick="runCode()" style="background: #6366F1; margin-top: 10px; padding: 8px 16px; font-size: 14px;">Spustiť kód</button>
+            
+            <div style="margin-top: 10px; background: #121212; padding: 10px; border-radius: 4px; border: 1px solid #333;">
+                <strong style="color: #aaa; font-size: 12px;">Výstup (Output):</strong>
+                <pre id="code-output" style="color: #fff; margin: 5px 0 0 0; font-family: monospace; min-height: 20px;"></pre>
+            </div>
+        </div>
+
+        <script>
+            function runCode() {
+                const code = document.getElementById('code-editor').value;
+                const outputElement = document.getElementById('code-output');
+                outputElement.textContent = "Spúšťam kód...";
+                
+                // Jednoduchá frontendová simulácia pre Python print() (v reálnom projekte to vieme poslať cez AJAX do Django backendu)
+                setTimeout(() => {
+                    if (code.includes('print(')) {
+                        // Vytiahne reťazec z úvodzoviek v print()
+                        const match = code.match(/print\(['"](.*?)['"]\)/);
+                        outputElement.textContent = match ? match[1] : "Kód prebehol úspešne bez výstupu.";
+                    } else {
+                        outputElement.textContent = "Chyba: Kód neobsahuje platný výstup alebo príkaz print().";
+                    }
+                }, 400);
+            }
+        </script>
+
         <form method="POST">
             {% csrf_token %}
-            {% if progress.is_completed %}
-                <p class="completed">✓ Táto lekcia je už dokončená! Získal/a si 50 XP.</p>
+            {% if request.user.is_authenticated %}
+                {% if progress.is_completed %}
+                    <p class="completed">✓ Táto lekcia je už dokončená! Získal/a si 50 XP.</p>
+                {% else %}
+                    <button type="submit">Označiť ako dokončené (+50 XP)</button>
+                {% endif %}
             {% else %}
-                <button type="submit">Označiť ako dokončené (+50 XP)</button>
+                <p style="margin-top: 20px; background: #1E1E1E; padding: 15px; border-radius: 6px; text-align: center;">
+                    Pre plnenie úloh a získavanie XP bodov sa musíš <a href="{% url 'login' %}" style="color: #6366F1; font-weight: bold;">prihlásiť</a> alebo <a href="{% url 'courses:register' %}" style="color: #10B981; font-weight: bold;">zaregistrovať</a>.
+                </p>
             {% endif %}
         </form>
     </div>

@@ -13,6 +13,7 @@
     </style>
 </head>
 <body>
+    {% include 'courses/navbar.html' %}
     <div class="container">
         <a href="{% url 'courses:index' %}" class="back-link">← Späť na zoznam kurzov</a>
         <h1>{{ course.title }}</h1>
