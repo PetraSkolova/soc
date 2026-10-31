@@ -44,17 +44,24 @@ def lesson_detail(request, lesson_id):
         )
 
         if request.method == 'POST':
-            if not progress.is_completed:
-                progress.is_completed = True
-                progress.earned_xp = 50
-                progress.save()
+            student_code = request.POST.get('student_code', '')
+            
+            # Jednoduché overenie správnosti kódu (môže obsahovať print alebo byť vyplnený)
+            if "print" in student_code or len(student_code.strip()) > 3:
+                if not progress.is_completed:
+                    progress.is_completed = True
+                    progress.earned_xp = 50
+                    progress.save()
 
-                profile, created = UserProfile.objects.get_or_create(user=request.user)
-                profile.xp_points += 50
-                profile.level = (profile.xp_points // 100) + 1  
-                profile.save()
+                    profile, created = UserProfile.objects.get_or_create(user=request.user)
+                    profile.xp_points += 50
+                    profile.level = (profile.xp_points // 100) + 1  
+                    profile.save()
 
-            return redirect('courses:course_detail', course_id=lesson.course.id)
+                messages.success(request, 'Výborne! Kód je správny, získal/a si +50 XP.')
+                return redirect('courses:course_detail', course_id=lesson.course.id)
+            else:
+                messages.error(request, 'Kód nespĺňa zadanie alebo je prázdny. Skús to znova.')
 
     context = {
         'lesson': lesson,
