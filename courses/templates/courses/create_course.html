@@ -1,0 +1,42 @@
+{% extends 'courses/base.html' %}
+
+{% block title %}Vytvoriť nový kurz | SOČ EdTech{% endblock %}
+
+{% block extra_head %}
+<style>
+    .container { max-width: 600px; margin: 0 auto; background: #2D2D2D; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    h1 { color: #6366F1; margin-top: 0; font-size: 22px; }
+    label { display: block; margin-top: 15px; color: #aaa; font-size: 14px; }
+    input, textarea, select { width: 100%; padding: 10px; margin-top: 5px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+    textarea { resize: vertical; min-height: 100px; }
+    .btn { background: #10B981; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 20px; width: 100%; font-size: 16px; }
+    .btn:hover { background: #059669; }
+    .back-link { display: inline-block; margin-bottom: 20px; color: #aaa; text-decoration: none; font-size: 14px; }
+    .back-link:hover { color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <a href="{% url 'courses:index' %}" class="back-link">← Späť na zoznam kurzov</a>
+    <h1>Vytvoriť nový kurz</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        <label>Názov kurzu:</label>
+        <input type="text" name="title" required placeholder="napr. Pokročilý Python">
+
+        <label>Popis kurzu:</label>
+        <textarea name="description" required placeholder="Stručný popis, čo sa študent naučí..."></textarea>
+
+        <label>Programovací jazyk:</label>
+        <select name="language">
+            <option value="python">Python</option>
+            <option value="csharp">C#</option>
+            <option value="cpp">C++</option>
+        </select>
+
+        <button type="submit" class="btn">Vytvoriť kurz</button>
+    </form>
+</div>
+{% endblock %}

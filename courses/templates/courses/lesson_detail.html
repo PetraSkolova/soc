@@ -1,85 +1,83 @@
-<!DOCTYPE html>
-<html lang="sk">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ lesson.title }} | SOČ EdTech</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #1E1E1E; color: #fff; margin: 0; display: flex; flex-direction: column; height: 100vh; }
-        
-        /* Hlavný kontajner na 2 stĺpce */
-        .workspace { display: flex; flex: 1; overflow: hidden; }
-        
-        /* Ľavá strana: Teória a zadanie */
-        .theory-pane { flex: 1; background: #252526; padding: 30px; overflow-y: auto; border-right: 1px solid #333; }
-        .theory-pane h1 { color: #6366F1; margin-top: 0; font-size: 24px; }
-        .theory-pane h3 { color: #10B981; margin-top: 25px; border-bottom: 1px solid #444; padding-bottom: 5px; }
-        .content-box { background: #1E1E1E; padding: 20px; border-radius: 6px; border: 1px solid #333; line-height: 1.6; margin-top: 15px; }
-        
-        /* Pravá strana: Editor / Formulár na odoslanie */
-        .editor-pane { flex: 1; background: #1E1E1E; padding: 30px; display: flex; flex-direction: column; }
-        .editor-pane h3 { color: #fff; margin-top: 0; }
-        textarea { flex: 1; background: #2D2D2D; color: #10B981; font-family: 'Courier New', Courier, monospace; font-size: 15px; padding: 15px; border: 1px solid #444; border-radius: 6px; resize: none; outline: none; }
-        textarea:focus { border-color: #6366F1; }
-        
-        /* Tlačidlá */
-        .btn-submit { background: #10B981; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 15px; transition: background 0.2s; }
-        .btn-submit:hover { background: #059669; }
-        .completed-badge { background: #10B981; color: white; padding: 6px 12px; border-radius: 4px; font-size: 14px; display: inline-block; margin-top: 15px; font-weight: bold; }
-        
-        .back-link { color: #aaa; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 15px; }
-        .back-link:hover { color: #fff; }
-    </style>
-</head>
-<body>
+{% extends 'courses/base.html' %}
 
-    <!-- Zahrnutie našej hornej lišty -->
-    {% include 'courses/navbar.html' %}
+{% block title %}{{ lesson.title }} | SOČ EdTech{% endblock %}
 
-    <div class="workspace">
-        <!-- ĽAVÁ STRANA: Teória a zadanie z databázy -->
-        <div class="theory-pane">
-            <a href="{% url 'courses:course_detail' lesson.course.id %}" class="back-link">← Späť na kurz: {{ lesson.course.title }}</a>
-            <h1>{{ lesson.title }}</h1>
-            
-            <h3>📖 Teoretický výklad</h3>
-            <div class="content-box">
-                {{ lesson.theory|safe }}  <!-- Zmenené z theory_content na theory -->
-            </div>
+{% block extra_head %}
+<style>
+    /* Úprava tela stránky špeciálne pre split-screen layout lekcie */
+    body { margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    
+    /* Skryjeme štandardný kontajner z base.html, pretože tu používame vlastný workspace */
+    .container { max-width: none !important; margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; flex: 1; }
+    
+    /* Hlavný kontajner na 2 stĺpce */
+    .workspace { display: flex; flex: 1; overflow: hidden; }
+    
+    /* Ľavá strana: Teória a zadanie */
+    .theory-pane { flex: 1; background: #252526; padding: 30px; overflow-y: auto; border-right: 1px solid #333; }
+    .theory-pane h1 { color: #6366F1; margin-top: 0; font-size: 24px; }
+    .theory-pane h3 { color: #10B981; margin-top: 25px; border-bottom: 1px solid #444; padding-bottom: 5px; }
+    .content-box { background: #1E1E1E; padding: 20px; border-radius: 6px; border: 1px solid #333; line-height: 1.6; margin-top: 15px; }
+    
+    /* Pravá strana: Editor / Formulár na odoslanie */
+    .editor-pane { flex: 1; background: #1E1E1E; padding: 30px; display: flex; flex-direction: column; }
+    .editor-pane h3 { color: #fff; margin-top: 0; }
+    textarea { flex: 1; background: #2D2D2D; color: #10B981; font-family: 'Courier New', Courier, monospace; font-size: 15px; padding: 15px; border: 1px solid #444; border-radius: 6px; resize: none; outline: none; min-height: 150px; }
+    textarea:focus { border-color: #6366F1; }
+    
+    /* Tlačidlá */
+    .btn-submit { background: #10B981; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 15px; transition: background 0.2s; }
+    .btn-submit:hover { background: #059669; }
+    .completed-badge { background: #10B981; color: white; padding: 6px 12px; border-radius: 4px; font-size: 14px; display: inline-block; margin-top: 15px; font-weight: bold; }
+    
+    .back-link { color: #aaa; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 15px; }
+    .back-link:hover { color: #fff; }
+</style>
+{% endblock %}
 
-            <h3>🎯 Zadanie úlohy</h3>
-            <div class="content-box">
-                {{ lesson.task_description|safe }}
-            </div>
+{% block content %}
+<div class="workspace">
+    <!-- ĽAVÁ STRANA: Teória a zadanie z databázy -->
+    <div class="theory-pane">
+        <a href="{% url 'courses:course_detail' lesson.course.id %}" class="back-link">← Späť na kurz: {{ lesson.course.title }}</a>
+        <h1>{{ lesson.title }}</h1>
+        
+        <h3>📖 Teoretický výklad</h3>
+        <div class="content-box">
+            {{ lesson.theory|safe }}
         </div>
 
-        <!-- PRAVÁ STRANA: Kódový editor a odoslanie riešenia -->
-        <div class="editor-pane">
-            <h3>💻 Kódový editor</h3>
-            
-            <!-- Úspešná alebo chybová hláška -->
-            {% if success_message %}
-                <div style="background: #065F46; color: #34D399; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 14px;">{{ success_message }}</div>
-            {% endif %}
-            {% if error_message %}
-                <div style="background: #7F1D1D; color: #FCA5A5; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 14px;">{{ error_message }}</div>
-            {% endif %}
-
-            <form method="POST" style="display: flex; flex-direction: column; flex: 1;">
-                {% csrf_token %}
-                <textarea name="student_code" placeholder="# Sem napíš svoj Python kód...
-print('Ahoj SOČ!')"></textarea>
-                
-                {% if progress and progress.is_completed %}
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span class="completed-badge">✓ Lekcia úspešne splnená (+50 XP)</span>
-                        <button type="submit" class="btn-submit" style="background: #4F46E5;">Odoslať kód znova</button>
-                    </div>
-                {% else %}
-                    <button type="submit" class="btn-submit">Odoslať riešenie a dokončiť lekciu</button>
-                {% endif %}
-            </form>
+        <h3>🎯 Zadanie úlohy</h3>
+        <div class="content-box">
+            {{ lesson.task_description|safe }}
         </div>
     </div>
 
-</body>
-</html>
+    <!-- PRAVÁ STRANA: Kódový editor a odoslanie riešenia -->
+    <div class="editor-pane">
+        <h3>💻 Kódový editor</h3>
+
+        <form method="POST" style="display: flex; flex-direction: column; flex: 1;">
+            {% csrf_token %}
+            <!-- Textarea zachováva napísaný kód cez premennú last_code alebo uložený kód -->
+            <textarea name="student_code" placeholder="# Sem napíš svoj kód...">{% if last_code %}{{ last_code }}{% elif progress and progress.student_code %}{{ progress.student_code }}{% endif %}</textarea>
+            
+            <!-- Okno konzoly pre výstup z kompilátora -->
+            {% if code_output %}
+                <div style="background: #111; color: #34D399; font-family: monospace; padding: 12px; border-radius: 6px; margin-top: 15px; border: 1px solid #333; max-height: 120px; overflow-y: auto; font-size: 14px;">
+                    <strong>> Výstup konzoly:</strong><br>{{ code_output|linebreaksbr }}
+                </div>
+            {% endif %}
+
+            {% if progress and progress.is_completed %}
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                    <span class="completed-badge">✓ Lekcia úspešne splnená (+50 XP)</span>
+                    <button type="submit" class="btn-submit" style="background: #4F46E5; margin-top: 0;">Spustiť kód znova</button>
+                </div>
+            {% else %}
+                <button type="submit" class="btn-submit">Spustiť kód a dokončiť lekciu</button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+{% endblock %}

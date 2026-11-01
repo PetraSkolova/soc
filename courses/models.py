@@ -8,18 +8,26 @@ class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     xp_points = models.IntegerField(default=0)
     level = models.IntegerField(default=1)
+    profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True) # <-- Pridané pole pre fotku
 
     def __str__(self):
         return f"{self.user.username} (Level: {self.level}, XP: {self.xp_points})"
 
 # 2. Kurzy
 class Course(models.Model):
+    LANGUAGE_CHOICES = [
+        ('python', 'Python'),
+        ('csharp', 'C#'),
+        ('cpp', 'C++'),
+    ]
+    
     title = models.CharField(max_length=200)
     description = models.TextField()
+    language = models.CharField(max_length=20, choices=LANGUAGE_CHOICES, default='python')
     image = models.ImageField(upload_to='courses/', blank=True, null=True)
 
     def __str__(self):
-        return self.title
+        return f"{self.title} ({self.get_language_display()})"
 
 # 3. Lekcie
 class Lesson(models.Model):
@@ -28,6 +36,7 @@ class Lesson(models.Model):
     order = models.IntegerField(default=1)
     theory = models.TextField()
     task_description = models.TextField()
+    expected_output = models.CharField(max_length=255, default="Ahoj SOČ!") # <- Toto pole bude obsahovať očakávaný výstup
 
     def __str__(self):
         return f"{self.course.title} - {self.title}"

@@ -1,41 +1,86 @@
-<!DOCTYPE html>
-<html lang="sk">
-<head>
-    <meta charset="UTF-8">
-    <title>Prihlásenie | SOČ EdTech</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #1E1E1E; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .card { background: #2D2D2D; padding: 40px; border-radius: 8px; width: 380px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        h2 { color: #6366F1; text-align: center; margin-top: 0; margin-bottom: 25px; }
-        form p { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; color: #ccc; font-size: 14px; }
-        input { width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box; }
-        input:focus { border-color: #6366F1; outline: none; }
-        button { width: 100%; padding: 12px; background: #6366F1; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; transition: background 0.2s; }
-        button:hover { background: #4f46e5; }
-        .register-link { display: block; text-align: center; margin-top: 20px; color: #aaa; font-size: 14px; }
-        .register-link a { color: #10B981; text-decoration: none; font-weight: bold; }
-        .register-link a:hover { text-decoration: underline; }
-        .errorlist { color: #EF4444; list-style: none; padding: 0; font-size: 13px; margin-top: 5px; }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <h2>Prihlásenie</h2>
-        <form method="POST">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">Prihlásiť sa</button>
-        </form>
-        
-        <!-- Odkaz na zabudnuté heslo -->
-        <div style="text-align: right; margin-top: 8px;">
-            <a href="{% url 'password_reset' %}" style="color: #aaa; font-size: 13px; text-decoration: none;">Zabudol si heslo?</a>
-        </div>
+{% extends 'courses/base.html' %}
 
-        <div class="register-link">
-            Ešte nemáš účet? <a href="{% url 'courses:register' %}">Zaregistruj sa</a>
-        </div>
+{% block title %}Prihlásenie | SOČ EdTech{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Úprava pre vycentrovanie prihlasovacej karty uprostred obrazovky */
+    body { display: flex; flex-direction: column; height: 100vh; justify-content: space-between; }
+    .container { display: flex; justify-content: center; align-items: center; flex: 1; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+    
+    .card { background: #2D2D2D; padding: 40px; border-radius: 8px; width: 380px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); text-align: left; }
+    h2 { color: #6366F1; text-align: center; margin-top: 0; margin-bottom: 25px; }
+    form p { margin-bottom: 15px; position: relative; }
+    label { display: block; margin-bottom: 5px; color: #ccc; font-size: 14px; }
+    input { width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box; }
+    input:focus { border-color: #6366F1; outline: none; }
+    
+    /* Štýl pre kontajner hesla a tlačidlo "oko" */
+    .password-wrapper { position: relative; }
+    .password-wrapper input { padding-right: 40px; } /* Miesto pre ikonu oka, aby neprekrývala text */
+    .toggle-password { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 18px; padding: 0; color: #aaa; }
+    .toggle-password:hover { color: #fff; }
+
+    button[type="submit"] { width: 100%; padding: 12px; background: #6366F1; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; transition: background 0.2s; }
+    button[type="submit"]:hover { background: #4f46e5; }
+    .register-link { display: block; text-align: center; margin-top: 20px; color: #aaa; font-size: 14px; }
+    .register-link a { color: #10B981; text-decoration: none; font-weight: bold; }
+    .register-link a:hover { text-decoration: underline; }
+    .errorlist { color: #EF4444; list-style: none; padding: 0; font-size: 13px; margin-top: 5px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Prihlásenie</h2>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Prihlásiť sa</button>
+    </form>
+    
+    <!-- Odkaz na zabudnuté heslo -->
+    <div style="text-align: right; margin-top: 8px;">
+        <a href="{% url 'password_reset' %}" style="color: #aaa; font-size: 13px; text-decoration: none;">Zabudol si heslo?</a>
     </div>
-</body>
-</html>
+
+    <div class="register-link">
+        Ešte nemáš účet? <a href="{% url 'courses:register' %}">Zaregistruj sa</a>
+    </div>
+</div>
+
+<!-- JavaScript na automatické vyhľadanie password inputu a pridanie funkčnosti oka -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Nájde Django input pre heslo (zvyčajne má type="password")
+        const passwordInput = document.querySelector('input[type="password"]');
+        
+        if (passwordInput) {
+            // Obalíme ho do divu pre pozíciu ikony
+            const wrapper = document.createElement('div');
+            wrapper.className = 'password-wrapper';
+            passwordInput.parentNode.insertBefore(wrapper, passwordInput);
+            wrapper.appendChild(passwordInput);
+            
+            // Vytvoríme tlačidlo s ikonou oka
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = 'toggle-password';
+            toggleBtn.innerHTML = '👁️';
+            toggleBtn.title = 'Zobraziť / Skryť heslo';
+            wrapper.appendChild(toggleBtn);
+            
+            // Reakcia na kliknutie
+            toggleBtn.addEventListener('click', function() {
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    toggleBtn.innerHTML = '🙈'; // Ikona pre skrytie
+                } else {
+                    passwordInput.type = 'password';
+                    toggleBtn.innerHTML = '👁️'; // Ikona pre zobrazenie
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
