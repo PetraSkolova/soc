@@ -6,30 +6,35 @@
 <style>
     /* Úprava tela stránky špeciálne pre split-screen layout lekcie */
     body { margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-    
+
     /* Skryjeme štandardný kontajner z base.html, pretože tu používame vlastný workspace */
     .container { max-width: none !important; margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; flex: 1; }
-    
-    /* Hlavný kontajner na 2 stĺpce */
+
+    /* Hlavný kontajner na stĺpce */
     .workspace { display: flex; flex: 1; overflow: hidden; }
-    
+
     /* Ľavá strana: Teória a zadanie */
     .theory-pane { flex: 1; background: #252526; padding: 30px; overflow-y: auto; border-right: 1px solid #333; }
     .theory-pane h1 { color: #6366F1; margin-top: 0; font-size: 24px; }
     .theory-pane h3 { color: #10B981; margin-top: 25px; border-bottom: 1px solid #444; padding-bottom: 5px; }
     .content-box { background: #1E1E1E; padding: 20px; border-radius: 6px; border: 1px solid #333; line-height: 1.6; margin-top: 15px; }
-    
+
     /* Pravá strana: Editor / Formulár na odoslanie */
     .editor-pane { flex: 1; background: #1E1E1E; padding: 30px; display: flex; flex-direction: column; }
     .editor-pane h3 { color: #fff; margin-top: 0; }
     textarea { flex: 1; background: #2D2D2D; color: #10B981; font-family: 'Courier New', Courier, monospace; font-size: 15px; padding: 15px; border: 1px solid #444; border-radius: 6px; resize: none; outline: none; min-height: 150px; }
     textarea:focus { border-color: #6366F1; }
-    
+
+    /* Bočný panel pre lektora */
+    .lesson-sidebar { width: 270px; background: #252526; border-left: 1px solid #333; padding: 20px; overflow-y: auto; }
+    .lesson-sidebar h3 { margin-top: 0; color: #6366F1; font-size: 16px; border-bottom: 1px solid #3a3a3a; padding-bottom: 8px; }
+    .sidebar-student { background: #1E1E1E; border: 1px solid #333; border-radius: 6px; padding: 9px 11px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+
     /* Tlačidlá */
     .btn-submit { background: #10B981; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 15px; transition: background 0.2s; }
     .btn-submit:hover { background: #059669; }
     .completed-badge { background: #10B981; color: white; padding: 6px 12px; border-radius: 4px; font-size: 14px; display: inline-block; margin-top: 15px; font-weight: bold; }
-    
+
     .back-link { color: #aaa; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 15px; }
     .back-link:hover { color: #fff; }
 </style>
@@ -39,9 +44,15 @@
 <div class="workspace">
     <!-- ĽAVÁ STRANA: Teória a zadanie z databázy -->
     <div class="theory-pane">
-        <a href="{% url 'courses:course_detail' lesson.course.id %}" class="back-link">← Späť na kurz: {{ lesson.course.title }}</a>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <a href="{% url 'courses:course_detail' lesson.course.id %}" class="back-link">← Späť na kurz: {{ lesson.course.title }}</a>
+            {% if can_manage %}
+                <a href="{% url 'courses:edit_lesson' lesson.id %}" style="color: #93C5FD; font-size: 13px; text-decoration: none; font-weight: bold; background: #1E3A8A; padding: 4px 10px; border-radius: 4px;">Upraviť lekciu / test</a>
+            {% endif %}
+        </div>
+
         <h1>{{ lesson.title }}</h1>
-        
+
         <h3>📖 Teoretický výklad</h3>
         <div class="content-box">
             {{ lesson.theory|safe }}
@@ -61,7 +72,7 @@
             {% csrf_token %}
             <!-- Textarea zachováva napísaný kód cez premennú last_code alebo uložený kód -->
             <textarea name="student_code" placeholder="# Sem napíš svoj kód...">{% if last_code %}{{ last_code }}{% elif progress and progress.student_code %}{{ progress.student_code }}{% endif %}</textarea>
-            
+
             <!-- Okno konzoly pre výstup z kompilátora -->
             {% if code_output %}
                 <div style="background: #111; color: #34D399; font-family: monospace; padding: 12px; border-radius: 6px; margin-top: 15px; border: 1px solid #333; max-height: 120px; overflow-y: auto; font-size: 14px;">
@@ -79,5 +90,27 @@
             {% endif %}
         </form>
     </div>
+
+    <!-- PRAVÝ BOČNÝ PANEL PRE LEKTORA / ADMINA KURZU -->
+    {% if can_manage %}
+        <aside class="lesson-sidebar">
+            <h3>Prihlásení žiaci na kurz</h3>
+            {% for row in lesson_students_sidebar %}
+                <div class="sidebar-student">
+                    <span>{{ row.user.username }}</span>
+                    {% if row.completed %}
+                        <span style="color: #34D399; font-weight: bold;">✓ Splnené</span>
+                    {% else %}
+                        <span style="color: #9CA3AF;">Čaká</span>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p style="color: #aaa; font-size: 13px;">Zatiaľ žiadni prihlásení žiaci.</p>
+            {% endfor %}
+        </aside>
+    {% endif %}
 </div>
 {% endblock %}
+```[cite: 14]
+
+Teraz už máš pokope `models.py`, `views.py`, `course_detail.html` aj `lesson_detail.html`. Ak ti pri spúšťaní alebo testovaní niečo vyhodí chybu, pošli sem hlášku a hneď to doladíme!

@@ -1,0 +1,35 @@
+{% extends 'courses/base.html' %}
+
+{% block title %}Žiadosť o rolu lektora | SOČ EdTech{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 30px auto; background: #252526; padding: 25px; border-radius: 8px; border: 1px solid #333;">
+    <h1 style="margin-top: 0; color: #6366F1;">Rola lektora</h1>
+    <p style="color: #ccc;">Tvoja aktuálna rola: <strong>{{ profile.get_role_display }}</strong></p>
+
+    {% if profile.role == 'student' and not existing_pending %}
+        <form method="POST">
+            {% csrf_token %}
+            <div style="margin-bottom: 15px;">
+                <label for="id_reason" style="display: block; color: #aaa; margin-bottom: 6px;">Prečo chceš rolu lektora? (voliteľné)</label>
+                <textarea id="id_reason" name="reason" rows="4" style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;"></textarea>
+            </div>
+            <button type="submit" style="background: #6366F1; color: #fff; border: none; padding: 10px 18px; border-radius: 4px; font-weight: bold; cursor: pointer;">Požiadať o rolu lektora</button>
+        </form>
+    {% elif existing_pending %}
+        <p style="color: #FBBF24;">Tvoja žiadosť momentálne čaká na schválenie adminom.</p>
+    {% endif %}
+
+    {% if requests_history %}
+        <h3 style="margin-top: 25px; color: #ddd;">História žiadostí</h3>
+        <ul style="padding-left: 20px; color: #ccc;">
+            {% for req in requests_history %}
+                <li style="margin-bottom: 8px;">
+                    <strong>{{ req.get_status_display }}</strong> — {{ req.created_at|date:"d.m.Y H:i" }}
+                    {% if req.reason %}<br><small style="color: #999;">{{ req.reason }}</small>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}

@@ -4,48 +4,112 @@
 
 {% block extra_head %}
 <style>
+    .course-layout { display: flex; gap: 24px; align-items: flex-start; }
+    .course-main { flex: 2; min-width: 0; }
+    .lecturer-sidebar { flex: 1; background: #252526; border: 1px solid #333; border-radius: 8px; padding: 18px; }
+    .lecturer-sidebar h3 { margin-top: 0; color: #6366F1; font-size: 18px; border-bottom: 1px solid #3a3a3a; padding-bottom: 8px; }
     .lesson-item { background: #1E1E1E; padding: 15px; margin: 10px 0; border-radius: 6px; border-left: 4px solid #10B981; }
     .back-link { display: inline-block; margin-bottom: 20px; color: #10B981; text-decoration: none; }
     .back-link:hover { text-decoration: underline; }
+    .student-row { background: #1E1E1E; border: 1px solid #333; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+    .btn-sm { padding: 5px 10px; border-radius: 4px; border: none; cursor: pointer; font-size: 12px; font-weight: bold; text-decoration: none; display: inline-block; }
+    @media (max-width: 850px) {
+        .course-layout { flex-direction: column; }
+        .lecturer-sidebar { width: 100%; box-sizing: border-box; }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <a href="{% url 'courses:index' %}" class="back-link">← Späť na zoznam kurzov</a>
 
-<div style="display: flex; justify-content: space-between; align-items: center;">
-    <h1 style="color: #6366F1; margin-top: 0;">{{ course.title }}</h1>
-    
-    <!-- Tlačidlo na zmazanie celého kurzu -->
-    {% if request.user.is_staff %}
-        <a href="{% url 'courses:delete_course' course.id %}" style="background: #7F1D1D; color: #FCA5A5; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px;" onclick="return confirm('Naozaj chceš vymazať celý kurz? Vymažou sa aj všetky jeho lekcie!');">Zmazať celý kurz</a>
+<div class="course-layout">
+    <div class="course-main">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <h1 style="color: #6366F1; margin-top: 0; margin-bottom: 0;">{{ course.title }}</h1>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                {% if can_clone %}
+                    <form method="POST" action="{% url 'courses:clone_course' course.id %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-sm" style="background: #374151; color: #E5E7EB; padding: 8px 14px; font-size: 13px;">Požičať a upraviť kurz</button>
+                    </form>
+                {% endif %}
+
+                {% if can_manage %}
+                    <a href="{% url 'courses:delete_course' course.id %}" style="background: #7F1D1D; color: #FCA5A5; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px;" onclick="return confirm('Naozaj chceš vymazať celý kurz? Vymažou sa aj všetky jeho lekcie!');">Zmazať celý kurz</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <p>{{ course.description }}</p>
+
+        {% if can_manage %}
+            <a href="{% url 'courses:create_lesson' course.id %}" style="display: inline-block; background: #6366F1; color: white; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-weight: bold; margin-bottom: 20px; margin-top: 10px;">+ Pridať novú lekciu / test</a>
+        {% endif %}
+
+        <hr style="border: 0; border-top: 1px solid #444; margin: 20px 0;">
+
+        <h2>Lekcie a testy v kurze</h2>
+        {% for lesson in lessons %}
+            <div class="lesson-item">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <h3 style="margin: 0;"><a href="{% url 'courses:lesson_detail' lesson.id %}" style="color: #6366F1; text-decoration: none;">{{ lesson.order }}. {{ lesson.title }}</a></h3>
+
+                    {% if can_manage %}
+                        <div style="display: flex; gap: 6px;">
+                            <a href="{% url 'courses:edit_lesson' lesson.id %}" style="color: #93C5FD; font-size: 13px; text-decoration: none; font-weight: bold; background: #1E3A8A; padding: 4px 8px; border-radius: 4px;">[Upraviť]</a>
+                            <a href="{% url 'courses:delete_lesson' lesson.id %}" style="color: #EF4444; font-size: 13px; text-decoration: none; font-weight: bold; background: #332222; padding: 4px 8px; border-radius: 4px;" onclick="return confirm('Naozaj chceš vymazať túto lekciu?');">[Zmazať]</a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <p>{{ lesson.theory|truncatechars:100 }}</p>
+                <a href="{% url 'courses:lesson_detail' lesson.id %}" style="display: inline-block; margin-top: 8px; padding: 4px 10px; background: #6366F1; color: white; border-radius: 4px; text-decoration: none; font-size: 14px;">Spustiť lekciu</a>
+            </div>
+        {% empty %}
+            <p style="color: #aaa;">Tento kurz zatiaľ neobsahuje žiadne lekcie.</p>
+        {% endfor %}
+    </div>
+
+    {% if can_manage %}
+        <aside class="lecturer-sidebar">
+            <h3>Prihlásení žiaci a výsledky</h3>
+
+            {% if available_students %}
+                <form method="POST" action="{% url 'courses:manage_course_students' course.id %}" style="display: flex; gap: 8px; margin-bottom: 16px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add">
+                    <select name="student_id" required style="flex: 1; padding: 7px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px;">
+                        <option value="">-- Vyber žiaka --</option>
+                        {% for st in available_students %}
+                            <option value="{{ st.id }}">{{ st.username }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-sm" style="background: #10B981; color: #fff;">Pridať</button>
+                </form>
+            {% endif %}
+
+            {% for item in students_overview %}
+                <div class="student-row">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                        <strong>{{ item.user.username }}</strong>
+                        <form method="POST" action="{% url 'courses:manage_course_students' course.id %}" style="margin: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="remove">
+                            <input type="hidden" name="student_id" value="{{ item.user.id }}">
+                            <button type="submit" class="btn-sm" style="background: #7F1D1D; color: #FCA5A5;">Odobrať</button>
+                        </form>
+                    </div>
+                    <div style="margin-top: 6px; font-size: 13px; color: #ccc;">
+                        Výsledok: <strong>{{ item.completed_count }}/{{ item.total_lessons }}</strong> ({{ item.percent }} %)
+                    </div>
+                </div>
+            {% empty %}
+                <p style="color: #aaa; font-size: 14px;">Zatiaľ nie sú do tohto kurzu priradení žiadni žiaci.</p>
+            {% endfor %}
+        </aside>
     {% endif %}
 </div>
-<p>{{ course.description }}</p>
-
-<!-- Tlačidlo pre pridanie lekcie -->
-{% if request.user.is_staff %}
-    <a href="{% url 'courses:create_lesson' course.id %}" style="display: inline-block; background: #6366F1; color: white; padding: 8px 15px; border-radius: 6px; text-decoration: none; font-weight: bold; margin-bottom: 20px; margin-top: 10px;">+ Pridať novú lekciu</a>
-{% endif %}
-
-<hr style="border: 0; border-top: 1px solid #444; margin: 20px 0;">
-
-<h2>Lekcie v kurze</h2>
-{% for lesson in lessons %}
-    <div class="lesson-item">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h3 style="margin: 0;"><a href="{% url 'courses:lesson_detail' lesson.id %}" style="color: #6366F1; text-decoration: none;">{{ lesson.order }}. {{ lesson.title }}</a></h3>
-            
-            <!-- Tlačidlo na zmazanie jednotlivej lekcie -->
-            {% if request.user.is_staff %}
-                <a href="{% url 'courses:delete_lesson' lesson.id %}" style="color: #EF4444; font-size: 13px; text-decoration: none; font-weight: bold; background: #332222; padding: 4px 8px; border-radius: 4px;" onclick="return confirm('Naozaj chceš vymazať túto lekciu?');">[Zmazať lekciu]</a>
-            {% endif %}
-        </div>
-        
-        <p>{{ lesson.theory|truncatechars:100 }}</p>
-        <a href="{% url 'courses:lesson_detail' lesson.id %}" style="display: inline-block; margin-top: 8px; padding: 4px 10px; background: #6366F1; color: white; border-radius: 4px; text-decoration: none; font-size: 14px;">Spustiť lekciu</a>
-    </div>
-{% empty %}
-    <p style="color: #aaa;">Tento kurz zatiaľ neobsahuje žiadne lekcie. Pridaj ich kliknutím na tlačidlo vyššie.</p>
-{% endfor %}
 {% endblock %}
+```[cite: 13]

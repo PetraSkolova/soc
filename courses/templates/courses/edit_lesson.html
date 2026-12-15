@@ -1,0 +1,35 @@
+{% extends 'courses/base.html' %}
+
+{% block title %}Upraviť lekciu / test | SOČ EdTech{% endblock %}
+
+{% block content %}
+<div style="max-width: 750px; margin: 30px auto; background: #252526; padding: 25px; border-radius: 8px; border: 1px solid #333;">
+    <h1 style="margin-top: 0; color: #6366F1;">Upraviť lekciu / test: {{ lesson.title }}</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; color: #aaa; margin-bottom: 6px;">Názov:</label>
+            <input type="text" name="title" value="{{ lesson.title }}" required style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; color: #aaa; margin-bottom: 6px;">Poradie:</label>
+            <input type="number" name="order" value="{{ lesson.order }}" required style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; color: #aaa; margin-bottom: 6px;">Teória / zadanie pozadia:</label>
+            <textarea name="theory" rows="5" required style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">{{ lesson.theory }}</textarea>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; color: #aaa; margin-bottom: 6px;">Úloha / otázka:</label>
+            <textarea name="task_description" rows="4" required style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">{{ lesson.task_description }}</textarea>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; color: #aaa; margin-bottom: 6px;">Očakávaný výstup:</label>
+            <input type="text" name="expected_output" value="{{ lesson.expected_output }}" required style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">
+        </div>
+        <button type="submit" style="background: #6366F1; color: #fff; border: none; padding: 10px 18px; border-radius: 4px; font-weight: bold; cursor: pointer;">Uložiť zmeny</button>
+        <a href="{% url 'courses:course_detail' lesson.course.id %}" style="margin-left: 12px; color: #aaa; text-decoration: none;">Späť na kurz</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'courses/base.html' %}
+
+{% block title %}Žiadosti o rolu lektora | SOČ EdTech{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 30px auto; background: #252526; padding: 25px; border-radius: 8px; border: 1px solid #333;">
+    <h1 style="margin-top: 0; color: #6366F1;">Čakajúce žiadosti o rolu lektora</h1>
+
+    {% if pending_requests %}
+        {% for req in pending_requests %}
+            <div style="background: #1E1E1E; border: 1px solid #3a3a3a; border-radius: 6px; padding: 15px; margin-bottom: 14px;">
+                <p style="margin: 0 0 6px 0;"><strong>{{ req.user.username }}</strong> ({{ req.user.email }}) — <small style="color: #aaa;">{{ req.created_at|date:"d.m.Y H:i" }}</small></p>
+                {% if req.reason %}
+                    <p style="margin: 0 0 12px 0; color: #ccc;">{{ req.reason }}</p>
+                {% endif %}
+                <div style="display: flex; gap: 10px;">
+                    <form method="POST" action="{% url 'courses:review_lecturer_request' req.id 'approve' %}">
+                        {% csrf_token %}
+                        <button type="submit" style="background: #059669; color: #fff; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold;">Schváliť</button>
+                    </form>
+                    <form method="POST" action="{% url 'courses:review_lecturer_request' req.id 'reject' %}">
+                        {% csrf_token %}
+                        <button type="submit" style="background: #DC2626; color: #fff; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold;">Zamietnuť</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="color: #aaa;">Momentálne nie sú žiadne čakajúce žiadosti.</p>
+    {% endif %}
+</div>
+{% endblock %}
