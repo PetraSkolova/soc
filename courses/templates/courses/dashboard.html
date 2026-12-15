@@ -9,24 +9,27 @@
     .stat-item { text-align: center; }
     .stat-value { font-size: 32px; font-weight: bold; color: #10B981; }
     .stat-label { color: #aaa; font-size: 14px; margin-top: 5px; }
-    
-    .section-title { color: #fff; border-bottom: 1px solid #444; padding-bottom: 8px; margin-top: 40px; font-size: 20px; }
-    
+
+    .section-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #444; padding-bottom: 8px; margin-top: 40px; gap: 12px; flex-wrap: wrap; }
+    .section-title { color: #fff; margin: 0; font-size: 20px; }
+
     /* Zoznam kurzov a karty */
     .course-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 20px; }
     .course-card { background: #252526; padding: 20px; border-radius: 8px; border: 1px solid #333; text-decoration: none; color: white; transition: border-color 0.2s, transform 0.2s; display: flex; flex-direction: column; justify-content: space-between; }
     .course-card:hover { border-color: #6366F1; transform: translateY(-2px); }
     .course-card h3 { margin-top: 0; color: #6366F1; }
     .course-card p { color: #aaa; font-size: 14px; line-height: 1.5; flex: 1; }
-    
+
     /* Progress bar štýly */
     .progress-container { margin: 15px 0; }
     .progress-info { display: flex; justify-content: space-between; font-size: 12px; color: #aaa; margin-bottom: 5px; }
     .progress-bar-bg { background: #1E1E1E; border-radius: 4px; height: 8px; width: 100%; overflow: hidden; border: 1px solid #444; }
     .progress-bar-fill { background: #10B981; height: 100%; border-radius: 4px; transition: width 0.3s ease; }
-    
+
     .btn { background: #6366F1; color: white; padding: 10px 15px; border-radius: 6px; text-decoration: none; display: inline-block; text-align: center; font-weight: bold; transition: background 0.2s; }
     .btn:hover { background: #4F46E5; }
+    .btn-add-sm { background: #10B981; color: white; padding: 7px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; font-weight: bold; }
+    .btn-add-sm:hover { background: #059669; }
 </style>
 {% endblock %}
 
@@ -50,7 +53,12 @@
     </div>
 </div>
 
-<h2 class="section-title">📚 Moje kurzy a pokrok</h2>
+<div class="section-header">
+    <h2 class="section-title">📚 Moje kurzy a pokrok</h2>
+    {% if request.user.userprofile.is_lecturer or request.user.userprofile.is_admin or request.user.is_superuser %}
+        <a href="{% url 'courses:create_course' %}" class="btn-add-sm">+ Vytvoriť nový kurz</a>
+    {% endif %}
+</div>
 
 <div class="course-list">
     {% for item in courses_with_progress %}
@@ -58,7 +66,7 @@
             <div>
                 <h3>{{ item.course.title }}</h3>
                 <p>{{ item.course.description|truncatechars:100 }}</p>
-                
+
                 <!-- Progress bar pre konkrétny kurz -->
                 <div class="progress-container">
                     <div class="progress-info">
@@ -70,7 +78,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <a href="{% url 'courses:course_detail' item.course.id %}" class="btn">Pokračovať v kurze</a>
         </div>
     {% empty %}

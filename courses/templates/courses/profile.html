@@ -58,8 +58,8 @@
             <div class="profile-info">
                 <h1>{{ request.user.username }}</h1>
                 <p>Email: {{ request.user.email|default:"Nezadaný" }}</p>
-                <p style="margin-top: 5px; color: #6366F1; font-weight: bold;">Študent / Programátor v SOČ EdTech</p>
-            </div>
+                <p style="margin-top: 5px; color: #6366F1; font-weight: bold;">{{ profile.get_role_display }} v SOČ EdTech</p>
+        </div>
         </div>
         <!-- Odkaz s ceruzkou na samostatnú stránku úprav -->
         <a href="{% url 'courses:edit_profile' %}" class="btn-edit-toggle" title="Upraviť profil">

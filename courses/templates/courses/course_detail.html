@@ -8,7 +8,11 @@
     .course-main { flex: 2; min-width: 0; }
     .lecturer-sidebar { flex: 1; background: #252526; border: 1px solid #333; border-radius: 8px; padding: 18px; }
     .lecturer-sidebar h3 { margin-top: 0; color: #6366F1; font-size: 18px; border-bottom: 1px solid #3a3a3a; padding-bottom: 8px; }
+    .chapter-box { background: #252526; border: 1px solid #333; border-radius: 8px; padding: 16px 18px; margin-bottom: 18px; }
+    .chapter-title { margin: 0 0 12px 0; color: #E5E7EB; font-size: 18px; border-bottom: 1px solid #3a3a3a; padding-bottom: 6px; }
     .lesson-item { background: #1E1E1E; padding: 15px; margin: 10px 0; border-radius: 6px; border-left: 4px solid #10B981; }
+    .lesson-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .lesson-tag { background: #2D2D2D; color: #D1D5DB; border: 1px solid #444; padding: 2px 8px; border-radius: 999px; font-size: 11px; }
     .back-link { display: inline-block; margin-bottom: 20px; color: #10B981; text-decoration: none; }
     .back-link:hover { text-decoration: underline; }
     .student-row { background: #1E1E1E; border: 1px solid #333; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
@@ -50,25 +54,62 @@
 
         <hr style="border: 0; border-top: 1px solid #444; margin: 20px 0;">
 
-        <h2>Lekcie a testy v kurze</h2>
-        {% for lesson in lessons %}
-            <div class="lesson-item">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    <h3 style="margin: 0;"><a href="{% url 'courses:lesson_detail' lesson.id %}" style="color: #6366F1; text-decoration: none;">{{ lesson.order }}. {{ lesson.title }}</a></h3>
+        <h2>Kapitoly, lekcie a testy v kurze</h2>
 
-                    {% if can_manage %}
-                        <div style="display: flex; gap: 6px;">
-                            <a href="{% url 'courses:edit_lesson' lesson.id %}" style="color: #93C5FD; font-size: 13px; text-decoration: none; font-weight: bold; background: #1E3A8A; padding: 4px 8px; border-radius: 4px;">[Upraviť]</a>
-                            <a href="{% url 'courses:delete_lesson' lesson.id %}" style="color: #EF4444; font-size: 13px; text-decoration: none; font-weight: bold; background: #332222; padding: 4px 8px; border-radius: 4px;" onclick="return confirm('Naozaj chceš vymazať túto lekciu?');">[Zmazať]</a>
+        {% for chapter in chapters %}
+            <div class="chapter-box">
+                <h3 class="chapter-title">Kapitola {{ chapter.order }}: {{ chapter.title }}</h3>
+                {% for lesson in chapter.lessons.all %}
+                    <div class="lesson-item">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <h4 style="margin: 0; font-size: 16px;"><a href="{% url 'courses:lesson_detail' lesson.id %}" style="color: #6366F1; text-decoration: none;">{{ lesson.order }}. {{ lesson.title }}</a></h4>
+
+                            {% if can_manage %}
+                                <div style="display: flex; gap: 6px;">
+                                    <a href="{% url 'courses:edit_lesson' lesson.id %}" style="color: #93C5FD; font-size: 13px; text-decoration: none; font-weight: bold; background: #1E3A8A; padding: 4px 8px; border-radius: 4px;">[Upraviť]</a>
+                                    <a href="{% url 'courses:delete_lesson' lesson.id %}" style="color: #EF4444; font-size: 13px; text-decoration: none; font-weight: bold; background: #332222; padding: 4px 8px; border-radius: 4px;" onclick="return confirm('Naozaj chceš vymazať túto lekciu?');">[Zmazať]</a>
+                                </div>
+                            {% endif %}
                         </div>
-                    {% endif %}
-                </div>
-
-                <p>{{ lesson.theory|truncatechars:100 }}</p>
-                <a href="{% url 'courses:lesson_detail' lesson.id %}" style="display: inline-block; margin-top: 8px; padding: 4px 10px; background: #6366F1; color: white; border-radius: 4px; text-decoration: none; font-size: 14px;">Spustiť lekciu</a>
+                        <div class="lesson-tags">
+                            <span class="lesson-tag">{{ lesson.get_topic_type_display }}</span>
+                            <span class="lesson-tag">{{ lesson.get_task_mode_display }}</span>
+                        </div>
+                        <p>{{ lesson.theory|truncatechars:100 }}</p>
+                        <a href="{% url 'courses:lesson_detail' lesson.id %}" style="display: inline-block; margin-top: 8px; padding: 4px 10px; background: #6366F1; color: white; border-radius: 4px; text-decoration: none; font-size: 14px;">Spustiť lekciu</a>
+                    </div>
+                {% empty %}
+                    <p style="color: #aaa; font-size: 14px;">V tejto kapitole zatiaľ nie sú žiadne podkapitoly/úlohy.</p>
+                {% endfor %}
             </div>
+        {% endfor %}
+
+        {% for lesson in lessons %}
+            {% if not lesson.chapter %}
+                <div class="lesson-item">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <h3 style="margin: 0;"><a href="{% url 'courses:lesson_detail' lesson.id %}" style="color: #6366F1; text-decoration: none;">{{ lesson.order }}. {{ lesson.title }}</a></h3>
+
+                        {% if can_manage %}
+                            <div style="display: flex; gap: 6px;">
+                                <a href="{% url 'courses:edit_lesson' lesson.id %}" style="color: #93C5FD; font-size: 13px; text-decoration: none; font-weight: bold; background: #1E3A8A; padding: 4px 8px; border-radius: 4px;">[Upraviť]</a>
+                                <a href="{% url 'courses:delete_lesson' lesson.id %}" style="color: #EF4444; font-size: 13px; text-decoration: none; font-weight: bold; background: #332222; padding: 4px 8px; border-radius: 4px;" onclick="return confirm('Naozaj chceš vymazať túto lekciu?');">[Zmazať]</a>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="lesson-tags">
+                        <span class="lesson-tag">{{ lesson.get_topic_type_display }}</span>
+                        <span class="lesson-tag">{{ lesson.get_task_mode_display }}</span>
+                    </div>
+                    <p>{{ lesson.theory|truncatechars:100 }}</p>
+                    <a href="{% url 'courses:lesson_detail' lesson.id %}" style="display: inline-block; margin-top: 8px; padding: 4px 10px; background: #6366F1; color: white; border-radius: 4px; text-decoration: none; font-size: 14px;">Spustiť lekciu</a>
+                </div>
+            {% endif %}
         {% empty %}
-            <p style="color: #aaa;">Tento kurz zatiaľ neobsahuje žiadne lekcie.</p>
+            {% if not chapters %}
+                <p style="color: #aaa;">Tento kurz zatiaľ neobsahuje žiadne lekcie.</p>
+            {% endif %}
         {% endfor %}
     </div>
 
@@ -111,5 +152,3 @@
         </aside>
     {% endif %}
 </div>
-{% endblock %}
-```[cite: 13]

@@ -4,45 +4,53 @@
 
 {% block extra_head %}
 <style>
-    /* Úprava tela stránky špeciálne pre split-screen layout lekcie */
     body { margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-
-    /* Skryjeme štandardný kontajner z base.html, pretože tu používame vlastný workspace */
     .container { max-width: none !important; margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; flex: 1; }
-
-    /* Hlavný kontajner na stĺpce */
     .workspace { display: flex; flex: 1; overflow: hidden; }
 
     /* Ľavá strana: Teória a zadanie */
-    .theory-pane { flex: 1; background: #252526; padding: 30px; overflow-y: auto; border-right: 1px solid #333; }
-    .theory-pane h1 { color: #6366F1; margin-top: 0; font-size: 24px; }
-    .theory-pane h3 { color: #10B981; margin-top: 25px; border-bottom: 1px solid #444; padding-bottom: 5px; }
-    .content-box { background: #1E1E1E; padding: 20px; border-radius: 6px; border: 1px solid #333; line-height: 1.6; margin-top: 15px; }
+    .theory-pane { flex: 1; background: #252526; padding: 26px; overflow-y: auto; border-right: 1px solid #333; }
+    .theory-pane h1 { color: #6366F1; margin-top: 0; font-size: 23px; }
+    .theory-pane h3 { color: #10B981; margin-top: 22px; border-bottom: 1px solid #444; padding-bottom: 5px; }
+    .content-box { background: #1E1E1E; padding: 18px; border-radius: 6px; border: 1px solid #333; line-height: 1.6; margin-top: 12px; }
 
-    /* Pravá strana: Editor / Formulár na odoslanie */
-    .editor-pane { flex: 1; background: #1E1E1E; padding: 30px; display: flex; flex-direction: column; }
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .meta-badge { background: #1E1E1E; border: 1px solid #444; color: #D1D5DB; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+
+    .cmd-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .cmd-chip { background: #312E81; color: #E0E7FF; border: 1px solid #6366F1; padding: 4px 10px; border-radius: 5px; font-family: monospace; font-size: 13px; font-weight: bold; }
+
+    /* Pravá strana: Editor a kontrola riadkov */
+    .editor-pane { flex: 1.15; background: #1E1E1E; padding: 26px; display: flex; flex-direction: column; overflow-y: auto; }
     .editor-pane h3 { color: #fff; margin-top: 0; }
-    textarea { flex: 1; background: #2D2D2D; color: #10B981; font-family: 'Courier New', Courier, monospace; font-size: 15px; padding: 15px; border: 1px solid #444; border-radius: 6px; resize: none; outline: none; min-height: 150px; }
+    textarea { flex: 1; background: #2D2D2D; color: #10B981; font-family: 'Courier New', Courier, monospace; font-size: 15px; padding: 14px; border: 1px solid #444; border-radius: 6px; resize: vertical; outline: none; min-height: 170px; }
     textarea:focus { border-color: #6366F1; }
 
+    /* Kontrola riadok po riadku */
+    .line-audit-box { margin-top: 14px; background: #161618; border: 1px solid #333; border-radius: 6px; padding: 12px; max-height: 220px; overflow-y: auto; }
+    .line-row { display: flex; align-items: baseline; gap: 10px; padding: 6px 8px; border-radius: 4px; font-family: monospace; font-size: 13px; margin-bottom: 4px; }
+    .line-row.ok { background: rgba(16, 185, 129, 0.08); color: #A7F3D0; }
+    .line-row.neutral { background: rgba(156, 163, 175, 0.06); color: #9CA3AF; }
+    .line-row.error { background: rgba(239, 68, 68, 0.22); border-left: 4px solid #EF4444; color: #FCA5A5; font-weight: bold; }
+    .line-num { min-width: 58px; color: #9CA3AF; font-size: 12px; }
+    .line-reason { font-family: sans-serif; font-size: 12px; margin-left: auto; text-align: right; }
+
     /* Bočný panel pre lektora */
-    .lesson-sidebar { width: 270px; background: #252526; border-left: 1px solid #333; padding: 20px; overflow-y: auto; }
+    .lesson-sidebar { width: 260px; background: #252526; border-left: 1px solid #333; padding: 20px; overflow-y: auto; }
     .lesson-sidebar h3 { margin-top: 0; color: #6366F1; font-size: 16px; border-bottom: 1px solid #3a3a3a; padding-bottom: 8px; }
     .sidebar-student { background: #1E1E1E; border: 1px solid #333; border-radius: 6px; padding: 9px 11px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
 
-    /* Tlačidlá */
-    .btn-submit { background: #10B981; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 15px; transition: background 0.2s; }
+    .btn-submit { background: #10B981; color: white; border: none; padding: 11px 18px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 15px; margin-top: 14px; transition: background 0.2s; }
     .btn-submit:hover { background: #059669; }
-    .completed-badge { background: #10B981; color: white; padding: 6px 12px; border-radius: 4px; font-size: 14px; display: inline-block; margin-top: 15px; font-weight: bold; }
-
-    .back-link { color: #aaa; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 15px; }
+    .completed-badge { background: #10B981; color: white; padding: 6px 12px; border-radius: 4px; font-size: 14px; display: inline-block; margin-top: 14px; font-weight: bold; }
+    .back-link { color: #aaa; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 12px; }
     .back-link:hover { color: #fff; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="workspace">
-    <!-- ĽAVÁ STRANA: Teória a zadanie z databázy -->
+    <!-- ĽAVÁ STRANA: Teória, oddelené príkazy a zadanie -->
     <div class="theory-pane">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
             <a href="{% url 'courses:course_detail' lesson.course.id %}" class="back-link">← Späť na kurz: {{ lesson.course.title }}</a>
@@ -51,7 +59,25 @@
             {% endif %}
         </div>
 
+        <div class="meta-badges">
+            <span class="meta-badge">Jazyk: {{ lesson.course.get_language_display }}</span>
+            <span class="meta-badge">Okruh: {{ lesson.get_topic_type_display }}</span>
+            <span class="meta-badge">Režim: {{ lesson.get_task_mode_display }}</span>
+            {% if lesson.chapter %}
+                <span class="meta-badge">Kapitola: {{ lesson.chapter.title }}</span>
+            {% endif %}
+        </div>
+
         <h1>{{ lesson.title }}</h1>
+
+        {% if command_chips %}
+            <h3>🧩 Použité príkazy a konštrukcie</h3>
+            <div class="cmd-list">
+                {% for cmd in command_chips %}
+                    <span class="cmd-chip">{{ cmd }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
 
         <h3>📖 Teoretický výklad</h3>
         <div class="content-box">
@@ -64,24 +90,39 @@
         </div>
     </div>
 
-    <!-- PRAVÁ STRANA: Kódový editor a odoslanie riešenia -->
+    <!-- PRAVÁ STRANA: Kódový editor a kontrola riadkov -->
     <div class="editor-pane">
-        <h3>💻 Kódový editor</h3>
+        <h3>💻 Kódový editor ({{ lesson.get_task_mode_display }})</h3>
 
         <form method="POST" style="display: flex; flex-direction: column; flex: 1;">
             {% csrf_token %}
-            <!-- Textarea zachováva napísaný kód cez premennú last_code alebo uložený kód -->
-            <textarea name="student_code" placeholder="# Sem napíš svoj kód...">{% if last_code %}{{ last_code }}{% elif progress and progress.student_code %}{{ progress.student_code }}{% endif %}</textarea>
+            <textarea name="student_code" placeholder="# Sem napíš svoj kód...">{{ last_code }}</textarea>
 
-            <!-- Okno konzoly pre výstup z kompilátora -->
+            {% if line_reports %}
+                <div class="line-audit-box">
+                    <div style="color: #E5E7EB; font-size: 12px; font-weight: bold; margin-bottom: 8px;">
+                        🔍 Kontrola kódu riadok po riadku:
+                    </div>
+                    {% for r in line_reports %}
+                        <div class="line-row {{ r.status }}">
+                            <span class="line-num">Riadok {{ r.line }}</span>
+                            <span>{{ r.code|default:" " }}</span>
+                            {% if r.status == 'error' %}
+                                <span class="line-reason">⚠ {{ r.message }}</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
             {% if code_output %}
-                <div style="background: #111; color: #34D399; font-family: monospace; padding: 12px; border-radius: 6px; margin-top: 15px; border: 1px solid #333; max-height: 120px; overflow-y: auto; font-size: 14px;">
+                <div style="background: #111; color: #34D399; font-family: monospace; padding: 12px; border-radius: 6px; margin-top: 12px; border: 1px solid #333; max-height: 120px; overflow-y: auto; font-size: 14px;">
                     <strong>> Výstup konzoly:</strong><br>{{ code_output|linebreaksbr }}
                 </div>
             {% endif %}
 
             {% if progress and progress.is_completed %}
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
                     <span class="completed-badge">✓ Lekcia úspešne splnená (+50 XP)</span>
                     <button type="submit" class="btn-submit" style="background: #4F46E5; margin-top: 0;">Spustiť kód znova</button>
                 </div>
@@ -111,6 +152,3 @@
     {% endif %}
 </div>
 {% endblock %}
-```[cite: 14]
-
-Teraz už máš pokope `models.py`, `views.py`, `course_detail.html` aj `lesson_detail.html`. Ak ti pri spúšťaní alebo testovaní niečo vyhodí chybu, pošli sem hlášku a hneď to doladíme!

@@ -9,6 +9,15 @@
     <form method="POST">
         {% csrf_token %}
         <div style="margin-bottom: 15px;">
+            <label style="display: block; color: #aaa; margin-bottom: 6px;">Kapitola:</label>
+            <select name="chapter_id" style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">
+                <option value="">-- Bez kapitoly --</option>
+                {% for ch in chapters %}
+                    <option value="{{ ch.id }}" {% if lesson.chapter_id == ch.id %}selected{% endif %}>{{ ch.order }}. {{ ch.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="margin-bottom: 15px;">
             <label style="display: block; color: #aaa; margin-bottom: 6px;">Názov:</label>
             <input type="text" name="title" value="{{ lesson.title }}" required style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">
         </div>
@@ -17,12 +26,39 @@
             <input type="number" name="order" value="{{ lesson.order }}" required style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">
         </div>
         <div style="margin-bottom: 15px;">
+            <label style="display: block; color: #aaa; margin-bottom: 6px;">Typ okruhu:</label>
+            <select name="topic_type" style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">
+                <option value="output" {% if lesson.topic_type == 'output' %}selected{% endif %}>Výpisy textov</option>
+                <option value="conditions" {% if lesson.topic_type == 'conditions' %}selected{% endif %}>Podmienky</option>
+                <option value="loops" {% if lesson.topic_type == 'loops' %}selected{% endif %}>Cykly</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; color: #aaa; margin-bottom: 6px;">Režim úlohy:</label>
+            <select name="task_mode" style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">
+                <option value="full_code" {% if lesson.task_mode == 'full_code' %}selected{% endif %}>Písanie celého kódu</option>
+                <option value="fill_blank" {% if lesson.task_mode == 'fill_blank' %}selected{% endif %}>Dopĺňanie dielu kódu</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 15px;">
             <label style="display: block; color: #aaa; margin-bottom: 6px;">Teória / zadanie pozadia:</label>
             <textarea name="theory" rows="5" required style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">{{ lesson.theory }}</textarea>
         </div>
         <div style="margin-bottom: 15px;">
             <label style="display: block; color: #aaa; margin-bottom: 6px;">Úloha / otázka:</label>
             <textarea name="task_description" rows="4" required style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">{{ lesson.task_description }}</textarea>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; color: #aaa; margin-bottom: 6px;">Vizuálne oddelené príkazy (oddelené čiarkou):</label>
+            <input type="text" name="highlighted_commands" value="{{ lesson.highlighted_commands }}" style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; color: #aaa; margin-bottom: 6px;">Predpripravený kód / kostra na doplnenie:</label>
+            <textarea name="starter_code" rows="4" style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #10B981; font-family: monospace; border-radius: 4px; box-sizing: border-box;">{{ lesson.starter_code }}</textarea>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; color: #aaa; margin-bottom: 6px;">Voliteľné očakávané riadky (každý na novom riadku):</label>
+            <textarea name="expected_lines" rows="4" style="width: 100%; padding: 10px; background: #1E1E1E; border: 1px solid #444; color: #10B981; font-family: monospace; border-radius: 4px; box-sizing: border-box;">{{ lesson.expected_lines }}</textarea>
         </div>
         <div style="margin-bottom: 15px;">
             <label style="display: block; color: #aaa; margin-bottom: 6px;">Očakávaný výstup:</label>

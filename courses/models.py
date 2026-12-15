@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
+
 # 1. Profil používateľa (rola, XP body, level a profilová fotka)
 class UserProfile(models.Model):
     ROLE_STUDENT = 'student'
@@ -32,6 +33,7 @@ class UserProfile(models.Model):
     def __str__(self):
         return f"{self.user.username} [{self.get_role_display()}] (Level: {self.level}, XP: {self.xp_points})"
 
+
 # Žiadosť o rolu lektora
 class LecturerRoleRequest(models.Model):
     STATUS_PENDING = 'pending'
@@ -53,7 +55,7 @@ class LecturerRoleRequest(models.Model):
     def __str__(self):
         return f"{self.user.username} -> Lektor ({self.get_status_display()})"
 
-# 2. Kurzy
+
 # 2. Kurzy
 class Course(models.Model):
     LANGUAGE_CHOICES = [
@@ -90,22 +92,92 @@ class Course(models.Model):
     def __str__(self):
         return f"{self.title} ({self.get_language_display()})"
 
-# 3. Lekcie
-class Lesson(models.Model):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='lessons')
+
+# 2b. Kapitoly v kurze
+class Chapter(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='chapters')
     title = models.CharField(max_length=200)
     order = models.IntegerField(default=1)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"{self.course.title} - {self.order}. {self.title}"
+
+
+# 3. Podkapitoly / Lekcie / Úlohy
+class Lesson(models.Model):
+    TOPIC_OUTPUT = 'output'
+    TOPIC_CONDITIONS = 'conditions'
+    TOPIC_LOOPS = 'loops'
+
+    TOPIC_CHOICES = [
+        (TOPIC_OUTPUT, 'Výpisy textov'),
+        (TOPIC_CONDITIONS, 'Podmienky'),
+        (TOPIC_LOOPS, 'Cykly'),
+    ]
+
+    MODE_FULL_CODE = 'full_code'
+    MODE_FILL_BLANK = 'fill_blank'
+
+    MODE_CHOICES = [
+        (MODE_FULL_CODE, 'Písanie celého kódu'),
+        (MODE_FILL_BLANK, 'Dopĺňanie dielu kódu'),
+    ]
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='lessons')
+    chapter = models.ForeignKey(
+        Chapter,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='lessons',
+    )
+    title = models.CharField(max_length=200)
+    order = models.IntegerField(default=1)
+    topic_type = models.CharField(max_length=20, choices=TOPIC_CHOICES, default=TOPIC_OUTPUT)
+    task_mode = models.CharField(max_length=20, choices=MODE_CHOICES, default=MODE_FULL_CODE)
     theory = models.TextField()
     task_description = models.TextField()
+    highlighted_commands = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Príkazy oddelené čiarkou, napr.: print(),if,elif,else,for,while",
+    )
+    starter_code = models.TextField(
+        blank=True,
+        help_text="Predvyplnený kód (napr. kostra pri dopĺňaní dielu kódu).",
+    )
+    expected_lines = models.TextField(
+        blank=True,
+        help_text="Voliteľné: očakávané riadky (každý na novom riadku). Ak necháš prázdne, kontroluje sa výstup a syntax.",
+    )
     expected_output = models.CharField(max_length=255, default="Ahoj SOČ!")
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def get_command_list(self):
+        if not self.highlighted_commands:
+            return []
+        return [cmd.strip() for cmd in self.highlighted_commands.split(',') if cmd.strip()]
+
+    def get_expected_lines_list(self):
+        if not self.expected_lines:
+            return []
+        return [line.rstrip('\r') for line in self.expected_lines.splitlines() if line.strip()]
 
     def __str__(self):
         return f"{self.course.title} - {self.title}"
 
-# 4. Sledovanie pokroku (dokončené lekcie + získané body)
+
+# 4. Sledovanie pokroku (dokončené lekcie + získané body + posledný kód)
 class UserProgress(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE)
+    student_code = models.TextField(blank=True, default="")
     is_completed = models.BooleanField(default=False)
     earned_xp = models.IntegerField(default=0)
     completed_at = models.DateTimeField(auto_now_add=True)
@@ -114,11 +186,13 @@ class UserProgress(models.Model):
         status = "Dokončené" if self.is_completed else "Rozpracované"
         return f"{self.user.username} - {self.lesson.title} ({status})"
 
+
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):
     if created:
         role = UserProfile.ROLE_ADMIN if instance.is_superuser else UserProfile.ROLE_STUDENT
         UserProfile.objects.create(user=instance, role=role)
+
 
 @receiver(post_save, sender=User)
 def save_user_profile(sender, instance, created, **kwargs):

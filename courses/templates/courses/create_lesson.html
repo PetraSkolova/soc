@@ -1,14 +1,15 @@
 {% extends 'courses/base.html' %}
 
-{% block title %}Pridať novú lekcję | SOČ EdTech{% endblock %}
+{% block title %}Pridať novú lekciu | SOČ EdTech{% endblock %}
 
 {% block extra_head %}
 <style>
-    .container { max-width: 600px; margin: 0 auto; background: #2D2D2D; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .container { max-width: 660px; margin: 0 auto; background: #2D2D2D; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
     h1 { color: #6366F1; margin-top: 0; font-size: 22px; }
     label { display: block; margin-top: 15px; color: #aaa; font-size: 14px; }
-    input, textarea { width: 100%; padding: 10px; margin-top: 5px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
-    textarea { resize: vertical; min-height: 100px; }
+    input, textarea, select { width: 100%; padding: 10px; margin-top: 5px; background: #1E1E1E; border: 1px solid #444; color: #fff; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+    textarea { resize: vertical; min-height: 95px; }
+    textarea.code-input { font-family: 'Courier New', Courier, monospace; color: #10B981; }
     .btn { background: #10B981; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 20px; width: 100%; font-size: 16px; }
     .btn:hover { background: #059669; }
     .back-link { display: inline-block; margin-bottom: 20px; color: #aaa; text-decoration: none; font-size: 14px; }
@@ -23,17 +24,47 @@
 
     <form method="POST">
         {% csrf_token %}
-        <label>Názov lekcie:</label>
-        <input type="text" name="title" required placeholder="napr. 2. Premenné a typy">
+        <label>Kapitola:</label>
+        <select name="chapter_id">
+            <option value="">-- Bez kapitoly --</option>
+            {% for ch in chapters %}
+                <option value="{{ ch.id }}">{{ ch.order }}. {{ ch.title }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Názov lekcie / podkapitoly:</label>
+        <input type="text" name="title" required placeholder="napr. 1.1 Jednoduchý výpis textu">
 
         <label>Poradie (číslo):</label>
         <input type="number" name="order" value="1" required>
+
+        <label>Typ okruhu:</label>
+        <select name="topic_type">
+            <option value="output">Výpisy textov</option>
+            <option value="conditions">Podmienky</option>
+            <option value="loops">Cykly</option>
+        </select>
+
+        <label>Režim úlohy:</label>
+        <select name="task_mode">
+            <option value="full_code">Písanie celého kódu</option>
+            <option value="fill_blank">Dopĺňanie dielu kódu</option>
+        </select>
 
         <label>Teoretický výklad (podporuje HTML):</label>
         <textarea name="theory" required placeholder="Sem napíš teóriu..."></textarea>
 
         <label>Zadanie úlohy:</label>
         <textarea name="task_description" required placeholder="Popis zadania pre študenta..."></textarea>
+
+        <label>Vizuálne oddelené príkazy (oddelené čiarkou):</label>
+        <input type="text" name="highlighted_commands" placeholder="napr. print(), if, elif, else, for, while">
+
+        <label>Predpripravený kód / kostra na doplnenie (voliteľné):</label>
+        <textarea name="starter_code" class="code-input" placeholder="# Kostra kódu alebo miesto na doplnenie..."></textarea>
+
+        <label>Voliteľné očakávané riadky (každý na novom riadku):</label>
+        <textarea name="expected_lines" class="code-input" placeholder="Voliteľné: ak chceš kontrolovať konkrétne riadky postupne"></textarea>
 
         <label>Očakávaný výstup (Expected output):</label>
         <input type="text" name="expected_output" required placeholder="napr. Ahoj svet!">
