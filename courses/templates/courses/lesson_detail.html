@@ -4,9 +4,9 @@
 
 {% block extra_head %}
 <style>
-    body { margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { margin: 0; display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
     .container { max-width: none !important; margin: 0 !important; padding: 0 !important; display: flex; flex-direction: column; flex: 1; }
-    .workspace { display: flex; flex: 1; overflow: hidden; }
+    .workspace { display: flex; flex: 1; align-items: stretch; min-height: calc(100vh - 64px); }
 
     /* Ľavá strana: Teória a zadanie */
     .theory-pane { flex: 1; background: #252526; padding: 26px; overflow-y: auto; border-right: 1px solid #333; }
@@ -21,18 +21,16 @@
     .cmd-chip { background: #312E81; color: #E0E7FF; border: 1px solid #6366F1; padding: 4px 10px; border-radius: 5px; font-family: monospace; font-size: 13px; font-weight: bold; }
 
     /* Pravá strana: Editor a kontrola riadkov */
-    .editor-pane { flex: 1.15; background: #1E1E1E; padding: 26px; display: flex; flex-direction: column; overflow-y: auto; }
+    .editor-pane { flex: 1.15; background: #1E1E1E; padding: 26px 26px 40px 26px; display: flex; flex-direction: column; }
     .editor-pane h3 { color: #fff; margin-top: 0; }
-    textarea { flex: 1; background: #2D2D2D; color: #10B981; font-family: 'Courier New', Courier, monospace; font-size: 15px; padding: 14px; border: 1px solid #444; border-radius: 6px; resize: vertical; outline: none; min-height: 170px; }
+    textarea { flex: 1; background: #2D2D2D; color: #10B981; font-family: 'Courier New', Courier, monospace; font-size: 15px; padding: 14px; border: 1px solid #444; border-radius: 6px; resize: vertical; outline: none; min-height: 220px; }
     textarea:focus { border-color: #6366F1; }
 
-    /* Kontrola riadok po riadku */
-    .line-audit-box { margin-top: 14px; background: #161618; border: 1px solid #333; border-radius: 6px; padding: 12px; max-height: 220px; overflow-y: auto; }
+    /* Kontrola riadok po riadku (iba pri chybe) */
+    .line-audit-box { margin-top: 14px; background: #161618; border: 1px solid #7F1D1D; border-radius: 6px; padding: 12px; max-height: 220px; overflow-y: auto; }
     .line-row { display: flex; align-items: baseline; gap: 10px; padding: 6px 8px; border-radius: 4px; font-family: monospace; font-size: 13px; margin-bottom: 4px; }
-    .line-row.ok { background: rgba(16, 185, 129, 0.08); color: #A7F3D0; }
-    .line-row.neutral { background: rgba(156, 163, 175, 0.06); color: #9CA3AF; }
     .line-row.error { background: rgba(239, 68, 68, 0.22); border-left: 4px solid #EF4444; color: #FCA5A5; font-weight: bold; }
-    .line-num { min-width: 58px; color: #9CA3AF; font-size: 12px; }
+    .line-num { min-width: 68px; color: #FCA5A5; font-size: 12px; }
     .line-reason { font-family: sans-serif; font-size: 12px; margin-left: auto; text-align: right; }
 
     /* Bočný panel pre lektora */
@@ -45,6 +43,12 @@
     .completed-badge { background: #10B981; color: white; padding: 6px 12px; border-radius: 4px; font-size: 14px; display: inline-block; margin-top: 14px; font-weight: bold; }
     .back-link { color: #aaa; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 12px; }
     .back-link:hover { color: #fff; }
+
+    @media (max-width: 900px) {
+        .workspace { flex-direction: column; }
+        .theory-pane { border-right: none; border-bottom: 1px solid #333; }
+        .lesson-sidebar { width: 100%; box-sizing: border-box; border-left: none; border-top: 1px solid #333; }
+    }
 </style>
 {% endblock %}
 
@@ -98,31 +102,31 @@
             {% csrf_token %}
             <textarea name="student_code" placeholder="# Sem napíš svoj kód...">{{ last_code }}</textarea>
 
-            {% if line_reports %}
+            {% if has_line_errors %}
                 <div class="line-audit-box">
-                    <div style="color: #E5E7EB; font-size: 12px; font-weight: bold; margin-bottom: 8px;">
-                        🔍 Kontrola kódu riadok po riadku:
+                    <div style="color: #FCA5A5; font-size: 12px; font-weight: bold; margin-bottom: 8px;">
+                        🔍 Nájdené chyby v kóde (riadok po riadku):
                     </div>
                     {% for r in line_reports %}
-                        <div class="line-row {{ r.status }}">
-                            <span class="line-num">Riadok {{ r.line }}</span>
-                            <span>{{ r.code|default:" " }}</span>
-                            {% if r.status == 'error' %}
+                        {% if r.status == 'error' %}
+                            <div class="line-row error">
+                                <span class="line-num">Riadok {{ r.line }}</span>
+                                <span>{{ r.code|default:" " }}</span>
                                 <span class="line-reason">⚠ {{ r.message }}</span>
-                            {% endif %}
-                        </div>
+                            </div>
+                        {% endif %}
                     {% endfor %}
                 </div>
             {% endif %}
 
             {% if code_output %}
-                <div style="background: #111; color: #34D399; font-family: monospace; padding: 12px; border-radius: 6px; margin-top: 12px; border: 1px solid #333; max-height: 120px; overflow-y: auto; font-size: 14px;">
+                <div style="background: #111; color: #34D399; font-family: monospace; padding: 12px; border-radius: 6px; margin-top: 12px; border: 1px solid #333; max-height: 150px; overflow-y: auto; font-size: 14px;">
                     <strong>> Výstup konzoly:</strong><br>{{ code_output|linebreaksbr }}
                 </div>
             {% endif %}
 
             {% if progress and progress.is_completed %}
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; flex-wrap: wrap;">
                     <span class="completed-badge">✓ Lekcia úspešne splnená (+50 XP)</span>
                     <button type="submit" class="btn-submit" style="background: #4F46E5; margin-top: 0;">Spustiť kód znova</button>
                 </div>

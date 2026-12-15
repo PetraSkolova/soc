@@ -525,11 +525,6 @@ def create_course(request):
             created_by=request.user,
         )
 
-        # Predpripravíme 3 základné kapitoly (Výpisy textov, Podmienky, Cykly)
-        Chapter.objects.create(course=course, title='Výpisy textov', order=1)
-        Chapter.objects.create(course=course, title='Podmienky', order=2)
-        Chapter.objects.create(course=course, title='Cykly', order=3)
-
         messages.success(request, f'Kurz "{title}" bol úspešne vytvorený spolu s kapitolami!')
         return redirect('courses:course_detail', course_id=course.id)
 

@@ -56,7 +56,7 @@
 <div class="section-header">
     <h2 class="section-title">📚 Moje kurzy a pokrok</h2>
     {% if request.user.userprofile.is_lecturer or request.user.userprofile.is_admin or request.user.is_superuser %}
-        <a href="{% url 'courses:create_course' %}" class="btn-add-sm">+ Vytvoriť nový kurz</a>
+      <!-- <a href="{% url 'courses:create_course' %}" class="btn-add-sm">+ Vytvoriť nový kurz</a>  -->
     {% endif %}
 </div>
 
